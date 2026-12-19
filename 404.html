@@ -6,24 +6,41 @@
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <meta name="google-site-verification" content="1oAUJqAdKWr0t7W2tpztdk05xVsP9poLCffV3-Ew7JQ" />
     <script>
       // Cơ chế tự động dọn sạch Service Worker cũ & cache rác
       (function () {
-        const CURRENT_SW_VERSION = 'v2.9.47-mwrn86wf-tklgqm';
+        const CURRENT_SW_VERSION = 'v2.9.47-mxupxi7u-jgovzk';
         const LS_KEY = 'lexis_sw_cleanup_version';
+        const PRESERVED_CACHES = new Set([
+          'piper-voices-v1',
+          'tutrinh-local-tts-models-v1',
+          'lexis-audio-cache-v1',
+          'lexis-dictionary-audio-v1',
+          'lexis-toeic-exams-v1',
+          'lexis-content-offline-v1',
+          'lexis-external-assets-v1',
+          'lexis-wasm-runtime-v1',
+          'transformers-cache',
+        ]);
 
         if (!localStorage.getItem(LS_KEY) || localStorage.getItem(LS_KEY) !== CURRENT_SW_VERSION) {
           if ('serviceWorker' in navigator) {
             navigator.serviceWorker.getRegistrations().then((registrations) => {
               for (const registration of registrations) {
-                registration.unregister();
+                registration.update();
               }
             });
           }
           if ('caches' in window) {
             caches.keys().then((keys) => {
               for (const key of keys) {
-                caches.delete(key);
+                if (
+                  !PRESERVED_CACHES.has(key) &&
+                  /^(?:workbox-precache|lexis-v[\d.]+-precache|lexis-static-|lexis-data-|lexis-sync-|tutrinh-)/i.test(key)
+                ) {
+                  caches.delete(key);
+                }
               }
             });
           }
@@ -67,22 +84,22 @@
     <!-- Open Graph / Facebook / Zalo Preview -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Lexis - Language Workspace" />
-    <meta property="og:url" content="https://tuandatdl.github.io/quizletapp/" />
+    <meta property="og:url" content="https://lexis-workspace.vercel.app/" />
     <meta property="og:title" content="LEXIS — Language Workspace" />
     <meta property="og:description" content="Không gian học tiếng Anh và tiếng Trung song ngữ cao cấp với Spaced Repetition, Đọc tương tác, Phát âm và Shadowing." />
-    <meta property="og:image" content="https://tuandatdl.github.io/quizletapp/icons/icon-512.png" />
+    <meta property="og:image" content="https://lexis-workspace.vercel.app/icons/icon-512.png" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://tuandatdl.github.io/quizletapp/" />
+    <meta name="twitter:url" content="https://lexis-workspace.vercel.app/" />
     <meta name="twitter:title" content="LEXIS — Language Workspace" />
     <meta name="twitter:description" content="Không gian học tiếng Anh và tiếng Trung song ngữ cao cấp với Spaced Repetition, Đọc tương tác, Phát âm và Shadowing." />
-    <meta name="twitter:image" content="https://tuandatdl.github.io/quizletapp/icons/icon-512.png" />
+    <meta name="twitter:image" content="https://lexis-workspace.vercel.app/icons/icon-512.png" />
 
     <meta name="color-scheme" content="dark light" />
 
     <!-- Canonical Link -->
-    <link rel="canonical" href="https://tuandatdl.github.io/quizletapp/" />
+    <link rel="canonical" href="https://lexis-workspace.vercel.app/" />
 
     <link rel="icon" type="image/x-icon" href="/quizletapp/favicon.ico" />
     <link rel="shortcut icon" href="/quizletapp/favicon.ico" />
@@ -97,7 +114,7 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "Lexis Language Workspace",
-        "url": "https://tuandatdl.github.io/quizletapp/",
+        "url": "https://lexis-workspace.vercel.app/",
         "description": "Nền tảng học ngoại ngữ thông minh kết hợp AI, Spaced Repetition và đọc hiểu tương tác.",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web, iOS, Android, macOS, Windows",
@@ -130,8 +147,9 @@
     <script>
       (function() {
         try {
-          const theme = localStorage.getItem('lexis_theme') || localStorage.getItem('tutrinh_theme') || 'dark';
-          const isDark = theme === 'dark' || (theme === 'system' && !window.matchMedia('(prefers-color-scheme: light)').matches);
+          const raw = localStorage.getItem('lexis_theme') || localStorage.getItem('tutrinh_theme');
+          const theme = (raw === 'light' || raw === 'dark' || raw === 'system') ? raw : 'dark';
+          const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
         } catch (e) {}
       })();
@@ -278,13 +296,13 @@
         opacity: 0.7;
       }
     </style>
-    <script type="module" crossorigin src="/quizletapp/assets/index-C7ofhCPz.js"></script>
+    <script type="module" crossorigin src="/quizletapp/assets/index-B0o9kosp.js"></script>
     <link rel="modulepreload" crossorigin href="/quizletapp/assets/rolldown-runtime-CXHxssQy.js">
     <link rel="modulepreload" crossorigin href="/quizletapp/assets/vendor-react-CmUB0dRr.js">
-    <link rel="modulepreload" crossorigin href="/quizletapp/assets/runtime-BRsB_w63.js">
+    <link rel="modulepreload" crossorigin href="/quizletapp/assets/runtime-BNA8ovTr.js">
     <link rel="stylesheet" crossorigin href="/quizletapp/assets/feedbackService-CUhqa6GF.css">
-    <link rel="preload" href="/quizletapp/assets/index-DoIR9fM1.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="/quizletapp/assets/index-DoIR9fM1.css"></noscript>
+    <link rel="preload" href="/quizletapp/assets/index-DwDR5-qf.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="/quizletapp/assets/index-DwDR5-qf.css"></noscript>
   <link rel="manifest" href="/quizletapp/manifest.webmanifest"></head>
   <body>
     <div id="root">
