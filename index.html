@@ -9,7 +9,7 @@
     <script>
       // Cơ chế tự động dọn sạch Service Worker cũ & cache rác
       (function () {
-        const CURRENT_SW_VERSION = 'v2.9.47-migration-banner-1';
+        const CURRENT_SW_VERSION = 'v2.9.47-migration-banner-2';
         const LS_KEY = 'lexis_sw_cleanup_version';
 
         if (!localStorage.getItem(LS_KEY) || localStorage.getItem(LS_KEY) !== CURRENT_SW_VERSION) {
@@ -346,7 +346,7 @@
       }
       #lexis-migration-banner {
         position: relative;
-        z-index: 60;
+        z-index: 10;
         flex-shrink: 0;
         width: 100%;
         box-sizing: border-box;
@@ -475,14 +475,23 @@
           document.body.insertBefore(banner, document.body.firstChild);
           document.body.classList.add('lexis-has-migration-banner');
 
+          var rafId = 0;
           var syncHeight = function () {
-            document.documentElement.style.setProperty('--lexis-mb-h', banner.offsetHeight + 'px');
+            rafId = 0;
+            var visibleH = Math.max(0, Math.round(banner.getBoundingClientRect().bottom));
+            document.documentElement.style.setProperty('--lexis-mb-h', visibleH + 'px');
+          };
+          var scheduleSync = function () {
+            if (!rafId) {
+              rafId = window.requestAnimationFrame(syncHeight);
+            }
           };
           syncHeight();
-          window.addEventListener('resize', syncHeight);
+          window.addEventListener('scroll', scheduleSync, { passive: true });
+          window.addEventListener('resize', scheduleSync, { passive: true });
           var ro = null;
           if (typeof ResizeObserver !== 'undefined') {
-            ro = new ResizeObserver(syncHeight);
+            ro = new ResizeObserver(scheduleSync);
             ro.observe(banner);
           }
 
@@ -490,7 +499,12 @@
           if (dismissBtn) {
             dismissBtn.addEventListener('click', function () {
               try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
-              window.removeEventListener('resize', syncHeight);
+              window.removeEventListener('scroll', scheduleSync);
+              window.removeEventListener('resize', scheduleSync);
+              if (rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = 0;
+              }
               if (ro) ro.disconnect();
               document.documentElement.style.removeProperty('--lexis-mb-h');
               banner.remove();
