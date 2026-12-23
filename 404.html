@@ -6,24 +6,41 @@
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <meta name="google-site-verification" content="1oAUJqAdKWr0t7W2tpztdk05xVsP9poLCffV3-Ew7JQ" />
     <script>
       // Cơ chế tự động dọn sạch Service Worker cũ & cache rác
       (function () {
-        const CURRENT_SW_VERSION = 'v2.9.47-migration-banner-2';
+        const CURRENT_SW_VERSION = 'v2.9.54-my02nz03-5itbsm';
         const LS_KEY = 'lexis_sw_cleanup_version';
+        const PRESERVED_CACHES = new Set([
+          'piper-voices-v1',
+          'tutrinh-local-tts-models-v1',
+          'lexis-audio-cache-v1',
+          'lexis-dictionary-audio-v1',
+          'lexis-toeic-exams-v1',
+          'lexis-content-offline-v1',
+          'lexis-external-assets-v1',
+          'lexis-wasm-runtime-v1',
+          'transformers-cache',
+        ]);
 
         if (!localStorage.getItem(LS_KEY) || localStorage.getItem(LS_KEY) !== CURRENT_SW_VERSION) {
           if ('serviceWorker' in navigator) {
             navigator.serviceWorker.getRegistrations().then((registrations) => {
               for (const registration of registrations) {
-                registration.unregister();
+                registration.update();
               }
             });
           }
           if ('caches' in window) {
             caches.keys().then((keys) => {
               for (const key of keys) {
-                caches.delete(key);
+                if (
+                  !PRESERVED_CACHES.has(key) &&
+                  /^(?:lexis-static-|lexis-data-|lexis-sync-|tutrinh-)/i.test(key)
+                ) {
+                  caches.delete(key);
+                }
               }
             });
           }
@@ -66,29 +83,33 @@
 
     <!-- Open Graph / Facebook / Zalo Preview -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
     <meta property="og:site_name" content="Lexis - Language Workspace" />
-    <meta property="og:url" content="https://tuandatdl.github.io/quizletapp/" />
-    <meta property="og:title" content="LEXIS — Language Workspace" />
-    <meta property="og:description" content="Không gian học tiếng Anh và tiếng Trung song ngữ cao cấp với Spaced Repetition, Đọc tương tác, Phát âm và Shadowing." />
-    <meta property="og:image" content="https://tuandatdl.github.io/quizletapp/icons/icon-512.png" />
+    <meta property="og:url" content="https://lexis-workspace.vercel.app/" />
+    <meta property="og:title" content="LEXIS — Học Từ Vựng Anh–Trung Thông Minh với FSRS & AI" />
+    <meta property="og:description" content="Không gian học tiếng Anh và tiếng Trung song ngữ cao cấp với Spaced Repetition (FSRS), Đọc tương tác, Phát âm và Shadowing." />
+    <meta property="og:image" content="https://lexis-workspace.vercel.app/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="LEXIS — Học Từ Vựng Anh–Trung Thông Minh với FSRS & AI cùng linh vật Sư tử Leo" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://tuandatdl.github.io/quizletapp/" />
-    <meta name="twitter:title" content="LEXIS — Language Workspace" />
-    <meta name="twitter:description" content="Không gian học tiếng Anh và tiếng Trung song ngữ cao cấp với Spaced Repetition, Đọc tương tác, Phát âm và Shadowing." />
-    <meta name="twitter:image" content="https://tuandatdl.github.io/quizletapp/icons/icon-512.png" />
+    <meta name="twitter:url" content="https://lexis-workspace.vercel.app/" />
+    <meta name="twitter:title" content="LEXIS — Học Từ Vựng Anh–Trung Thông Minh với FSRS & AI" />
+    <meta name="twitter:description" content="Không gian học tiếng Anh và tiếng Trung song ngữ cao cấp với Spaced Repetition (FSRS), Đọc tương tác, Phát âm và Shadowing." />
+    <meta name="twitter:image" content="https://lexis-workspace.vercel.app/og-cover.png" />
+    <meta name="twitter:image:alt" content="LEXIS — Học Từ Vựng Anh–Trung Thông Minh với FSRS & AI cùng linh vật Sư tử Leo" />
 
     <meta name="color-scheme" content="dark light" />
 
     <!-- Canonical Link -->
-    <link rel="canonical" href="https://tuandatdl.github.io/quizletapp/" />
+    <link rel="canonical" href="https://lexis-workspace.vercel.app/" />
 
     <link rel="icon" type="image/x-icon" href="/quizletapp/favicon.ico" />
     <link rel="shortcut icon" href="/quizletapp/favicon.ico" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>" />
     <link rel="icon" type="image/png" href="/quizletapp/icons/icon-192.png" />
-    <link rel="manifest" href="/quizletapp/manifest.webmanifest" />
     <title>LEXIS — Language Workspace</title>
 
     <!-- Schema.org JSON-LD -->
@@ -97,7 +118,7 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "Lexis Language Workspace",
-        "url": "https://tuandatdl.github.io/quizletapp/",
+        "url": "https://lexis-workspace.vercel.app/",
         "description": "Nền tảng học ngoại ngữ thông minh kết hợp AI, Spaced Repetition và đọc hiểu tương tác.",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web, iOS, Android, macOS, Windows",
@@ -130,8 +151,9 @@
     <script>
       (function() {
         try {
-          const theme = localStorage.getItem('lexis_theme') || localStorage.getItem('tutrinh_theme') || 'dark';
-          const isDark = theme === 'dark' || (theme === 'system' && !window.matchMedia('(prefers-color-scheme: light)').matches);
+          const raw = localStorage.getItem('lexis_theme') || localStorage.getItem('tutrinh_theme');
+          const theme = (raw === 'light' || raw === 'dark' || raw === 'system') ? raw : 'dark';
+          const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
         } catch (e) {}
       })();
@@ -278,13 +300,11 @@
         opacity: 0.7;
       }
     </style>
-    <script type="module" crossorigin src="/quizletapp/assets/index-C7ofhCPz.js"></script>
+    <script type="module" crossorigin src="/quizletapp/assets/index-CcvUmW_7.js"></script>
     <link rel="modulepreload" crossorigin href="/quizletapp/assets/rolldown-runtime-CXHxssQy.js">
     <link rel="modulepreload" crossorigin href="/quizletapp/assets/vendor-react-CmUB0dRr.js">
-    <link rel="modulepreload" crossorigin href="/quizletapp/assets/runtime-BRsB_w63.js">
-    <link rel="stylesheet" crossorigin href="/quizletapp/assets/feedbackService-CUhqa6GF.css">
-    <link rel="preload" href="/quizletapp/assets/index-DoIR9fM1.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="/quizletapp/assets/index-DoIR9fM1.css"></noscript>
+    <link rel="preload" href="/quizletapp/assets/index-BIhPKCSD.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="/quizletapp/assets/index-BIhPKCSD.css"></noscript>
   <link rel="manifest" href="/quizletapp/manifest.webmanifest"></head>
   <body>
     <div id="root">
@@ -318,201 +338,5 @@
         </p>
       </div>
     </noscript>
-    <!-- Lexis Domain Migration Banner (GitHub Pages -> Vercel) -->
-    <style id="lexis-migration-banner-css">
-      body.lexis-has-migration-banner {
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-      body.lexis-has-migration-banner #root {
-        flex: 1 1 0%;
-        height: auto !important;
-        min-height: 0 !important;
-        width: 100%;
-      }
-      body.lexis-has-migration-banner .app-container,
-      body.lexis-has-migration-banner .main-content {
-        height: 100% !important;
-        min-height: 0 !important;
-      }
-      body.lexis-has-migration-banner .desktop-sidebar,
-      body.lexis-has-migration-banner aside.sidebar {
-        top: var(--lexis-mb-h, 0px) !important;
-        bottom: 0 !important;
-        height: calc(100vh - var(--lexis-mb-h, 0px)) !important;
-        height: calc(100dvh - var(--lexis-mb-h, 0px)) !important;
-        max-height: calc(100dvh - var(--lexis-mb-h, 0px)) !important;
-      }
-      #lexis-migration-banner {
-        position: relative;
-        z-index: 10;
-        flex-shrink: 0;
-        width: 100%;
-        box-sizing: border-box;
-        background: #0f172a;
-        color: #f8fafc;
-        border-bottom: 1px solid #334155;
-        border-top: 3px solid #38bdf8;
-        padding: 10px 16px;
-        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      }
-      [data-theme="light"] #lexis-migration-banner {
-        background: #f0f9ff;
-        color: #0f172a;
-        border-bottom-color: #bae6fd;
-        border-top-color: #0369a1;
-      }
-      .lexis-mb-inner {
-        max-width: 1240px;
-        margin: 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      .lexis-mb-copy {
-        flex: 1 1 320px;
-        min-width: 0;
-      }
-      .lexis-mb-title {
-        font-size: 13.5px;
-        font-weight: 700;
-        line-height: 1.35;
-        margin: 0 0 2px;
-        color: #f8fafc;
-      }
-      [data-theme="light"] .lexis-mb-title { color: #0f172a; }
-      .lexis-mb-desc {
-        font-size: 12.5px;
-        line-height: 1.45;
-        margin: 0;
-        color: #cbd5e1;
-      }
-      [data-theme="light"] .lexis-mb-desc { color: #334155; }
-      .lexis-mb-actions {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-shrink: 0;
-        flex-wrap: wrap;
-      }
-      .lexis-mb-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 36px;
-        padding: 6px 14px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 700;
-        text-decoration: none;
-        cursor: pointer;
-        border: 1px solid transparent;
-        line-height: 1.2;
-        white-space: nowrap;
-      }
-      .lexis-mb-btn--primary {
-        background: #38bdf8;
-        color: #0f172a;
-      }
-      .lexis-mb-btn--primary:hover { background: #7dd3fc; }
-      [data-theme="light"] .lexis-mb-btn--primary {
-        background: #0369a1;
-        color: #ffffff;
-      }
-      [data-theme="light"] .lexis-mb-btn--primary:hover { background: #075985; }
-      .lexis-mb-btn--ghost {
-        background: #1e293b;
-        color: #e2e8f0;
-        border-color: #475569;
-      }
-      .lexis-mb-btn--ghost:hover { background: #334155; }
-      [data-theme="light"] .lexis-mb-btn--ghost {
-        background: #ffffff;
-        color: #334155;
-        border-color: #cbd5e1;
-      }
-      [data-theme="light"] .lexis-mb-btn--ghost:hover { background: #f8fafc; }
-      @media (max-width: 767.98px) {
-        #lexis-migration-banner { padding: 10px 12px; }
-        .lexis-mb-actions { width: 100%; }
-        .lexis-mb-btn { flex: 1 1 auto; min-height: 44px; }
-      }
-    </style>
-    <script>
-      (function () {
-        try {
-          var params = new URLSearchParams(window.location.search);
-          var shouldShow =
-            window.location.hostname === 'tuandatdl.github.io' ||
-            params.get('previewMigrationBanner') === '1';
-          if (!shouldShow) return;
-          var DISMISS_KEY = 'lexis_migration_banner_dismissed';
-          var dismissed = false;
-          try {
-            dismissed = sessionStorage.getItem(DISMISS_KEY) === '1';
-          } catch (e) {}
-          if (dismissed) return;
-
-          var banner = document.createElement('aside');
-          banner.id = 'lexis-migration-banner';
-          banner.setAttribute('role', 'region');
-          banner.setAttribute('aria-label', 'Thông báo chuyển địa chỉ trang web');
-          banner.innerHTML =
-            '<div class="lexis-mb-inner">' +
-              '<div class="lexis-mb-copy">' +
-                '<p class="lexis-mb-title">Lexis đã chuyển sang địa chỉ mới: lexis-workspace.vercel.app</p>' +
-                '<p class="lexis-mb-desc"><strong>Cloud Sync:</strong> chỉ cần đăng nhập lại ở trang mới để tự đồng bộ. <strong>Chế độ khách:</strong> vào <em>Cài đặt → Dữ liệu → Xuất Bản Sao Lưu (.lexis.json)</em> tại đây trước, sau đó dùng <em>Phục Hồi Dữ Liệu</em> ở trang mới.</p>' +
-              '</div>' +
-              '<div class="lexis-mb-actions">' +
-                '<a class="lexis-mb-btn lexis-mb-btn--primary" href="https://lexis-workspace.vercel.app/" target="_blank" rel="noopener noreferrer">Mở trang mới</a>' +
-                '<button type="button" class="lexis-mb-btn lexis-mb-btn--ghost" id="lexis-mb-dismiss">Để sau</button>' +
-              '</div>' +
-            '</div>';
-
-          document.body.insertBefore(banner, document.body.firstChild);
-          document.body.classList.add('lexis-has-migration-banner');
-
-          var rafId = 0;
-          var syncHeight = function () {
-            rafId = 0;
-            var visibleH = Math.max(0, Math.round(banner.getBoundingClientRect().bottom));
-            document.documentElement.style.setProperty('--lexis-mb-h', visibleH + 'px');
-          };
-          var scheduleSync = function () {
-            if (!rafId) {
-              rafId = window.requestAnimationFrame(syncHeight);
-            }
-          };
-          syncHeight();
-          window.addEventListener('scroll', scheduleSync, { passive: true });
-          window.addEventListener('resize', scheduleSync, { passive: true });
-          var ro = null;
-          if (typeof ResizeObserver !== 'undefined') {
-            ro = new ResizeObserver(scheduleSync);
-            ro.observe(banner);
-          }
-
-          var dismissBtn = document.getElementById('lexis-mb-dismiss');
-          if (dismissBtn) {
-            dismissBtn.addEventListener('click', function () {
-              try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
-              window.removeEventListener('scroll', scheduleSync);
-              window.removeEventListener('resize', scheduleSync);
-              if (rafId) {
-                window.cancelAnimationFrame(rafId);
-                rafId = 0;
-              }
-              if (ro) ro.disconnect();
-              document.documentElement.style.removeProperty('--lexis-mb-h');
-              banner.remove();
-              document.body.classList.remove('lexis-has-migration-banner');
-            });
-          }
-        } catch (e) {}
-      })();
-    </script>
   </body>
 </html>
