@@ -1,0 +1,1 @@
+var i=null,e=!1;async function a(){e||(e=!0)}function r(t,n){i&&i.capture(t,n)}function s(t){i&&i.capture("$pageview",{$current_url:t})}function c(t,n){i&&i.identify(t,n)}function f(){i&&i.reset()}export{s as a,r as i,a as n,f as r,c as t};
