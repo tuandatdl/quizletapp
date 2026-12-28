@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tuandatdl.github.io/quizletapp/sitemap.xml
+Sitemap: https://lexis-workspace.vercel.app/sitemap.xml
